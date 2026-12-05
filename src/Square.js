@@ -7,9 +7,19 @@ const squareStyle = {
 
 // Componente que representa una única casilla interactiva del tablero
 export default function Square(props){
-    // Renderiza un <button> con el tamaño definido en squareStyle.
-    // Al hacer clic, ejecuta la función boardClick (que apunta a appClick en App)
-    // pasándole su propia fila (rowIndex) y columna (columnIndex), y muestra su valor actual ("-", "X" o "0").
-    return <button style={squareStyle} onClick={() => props.boardClick(props.rowIndex, props.columnIndex)}>
+
+    // Manejador local del clic en la casilla antes de avisar al componente padre
+    function squareClick(){
+        // Solo permitimos jugar si la casilla está vacía ("-"), evitando sobrescribir fichas ya colocadas
+        if(props.value === "-"){
+            // Ejecuta boardClick (que apunta a appClick en App) pasándole la fila y columna de esta casilla
+            props.boardClick(props.rowIndex, props.columnIndex);
+        }
+    }
+
+    // Renderiza un <button> con tamaño fijo, evento de clic y clase CSS dinámica según esté libre u ocupada
+    return <button style={squareStyle} onClick={squareClick}
+        // Si está vacía ("-"), aplica la clase "clickable"; si ya tiene ficha, aplica "no_clickable"
+        className={props.value === "-" ? "clickable" : "no_clickable"}>
         {props.value}</button>;
 }

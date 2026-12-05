@@ -1,8 +1,10 @@
+// Importamos los estilos globales del componente y el hook useState de React
 import './App.css';
 import { useState } from "react";
-// Importamos los componentes hijos que representan la cabecera y el tablero del juego
+// Importamos los componentes hijos que representan la cabecera, el tablero y el botón de reinicio
 import Header from "./Header";
 import Board from "./Board";
+import Reset from "./Reset";
 
 // Constantes fuera del componente para evitar repetir cadenas de texto y prevenir errores tipográficos
 // (al estar fuera, no se vuelven a crear en cada renderizado)
@@ -20,6 +22,9 @@ function App() {
     ["-", "-", "-"],
     ["-", "-", "-"]
   ]);
+
+  // Estado para llevar la cuenta de cuántos movimientos se han realizado en la partida actual
+  const [moves, setMoves] = useState(0);
 
   // Se ejecuta cuando el usuario pulsa una casilla en Board, recibiendo su fila y columna
   function appClick(rowNumber, columnNumber) {
@@ -39,6 +44,21 @@ function App() {
 
     // Guardamos la nueva matriz como estado para que React vuelva a dibujar el tablero
     setValues(valuesCopy);
+
+    // Incrementamos el contador de movimientos usando la función actualizadora (valor previo + 1)
+    setMoves(moves => moves + 1);
+  }
+
+  // Reinicia toda la partida a su estado inicial: turno del Jugador 1, tablero vacío y 0 movimientos
+  function resetClick() {
+    console.log("Reset");
+    setTurn(PLAYERX);
+    setValues([
+      ["-", "-", "-"],
+      ["-", "-", "-"],
+      ["-", "-", "-"]
+    ]);
+    setMoves(0);
   }
 
   return (
@@ -50,6 +70,12 @@ function App() {
 
       {/* Pasamos la matriz del tablero y la función appClick a Board para gestionar los clics */}
       <Board values={values} appClick={appClick} />
+
+      {/* Mostramos el total de movimientos realizados hasta ahora */}
+      <h3>Número de movimientos: {moves}</h3>
+
+      {/* Pasamos resetClick a Reset para que al pulsar reiniciar se limpie el tablero y el contador */}
+      <Reset resetClick={resetClick} />
 
     </div>
   );
