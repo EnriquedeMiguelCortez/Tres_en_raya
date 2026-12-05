@@ -1,6 +1,6 @@
-// Importamos los estilos globales del componente y el hook useState de React
+// Importamos los estilos globales del componente y los hooks useState y useEffect de React
 import './App.css';
-import { useState } from "react";
+import { useState, useEffect } from "react";
 // Importamos los componentes hijos que representan la cabecera, el tablero y el botón de reinicio
 import Header from "./Header";
 import Board from "./Board";
@@ -25,6 +25,21 @@ function App() {
 
   // Estado para llevar la cuenta de cuántos movimientos se han realizado en la partida actual
   const [moves, setMoves] = useState(0);
+
+  // Al montar el componente ([]), recuperamos un estado guardado de partida desde una API JSON externa
+  useEffect(() => {
+    // Función asíncrona interna para poder usar await dentro del efecto
+    async function fetchData() {
+      const res = await fetch("https://api.npoint.io/c734e05e43c5b87dd971");
+      // Parseamos el cuerpo de la respuesta como JSON (esperamos { turn, values, moves })
+      const myjson = await res.json();
+      // Sincronizamos los tres estados de la partida con los datos recibidos del servidor
+      setTurn(myjson.turn);
+      setValues(myjson.values);
+      setMoves(myjson.moves);
+    }
+    fetchData();
+  }, []);
 
   // Se ejecuta cuando el usuario pulsa una casilla en Board, recibiendo su fila y columna
   function appClick(rowNumber, columnNumber) {
